@@ -16,6 +16,9 @@ that the target processor cannot perform directly.  This includes
 integer multiply and divide on some machines, and all floating-point
 and fixed-point operations on other machines.  @code{libgcc} also includes
 routines for exception handling, and a handful of miscellaneous operations.
+The semantics of these routines are generally the same as those for the
+equivalent operations in C, including triggering undefined behavior on
+invalid inputs.
 
 Some of these routines can be defined in mostly machine-independent C@.
 Others must be hand-written in assembly language for each processor
@@ -56,67 +59,79 @@ hardware support for arithmetic operations on some modes.
 @deftypefn {Runtime Function} int __ashlsi3 (int @var{a}, int @var{b})
 @deftypefnx {Runtime Function} long __ashldi3 (long @var{a}, int @var{b})
 @deftypefnx {Runtime Function} {long long} __ashlti3 (long long @var{a}, int @var{b})
-These functions return the result of shifting @var{a} left by @var{b} bits.
+These functions return the result of shifting @var{a} left by @var{b} bits.  If
+@var{b} is greater than or equal to the number of bits in @var{a} or is
+negative, behavior is undefined.  Inputs are treated as unsigned values;
+there is no undefined behavior on overflow from positive to negative.
 @end deftypefn
 
 @deftypefn {Runtime Function} int __ashrsi3 (int @var{a}, int @var{b})
 @deftypefnx {Runtime Function} long __ashrdi3 (long @var{a}, int @var{b})
 @deftypefnx {Runtime Function} {long long} __ashrti3 (long long @var{a}, int @var{b})
 These functions return the result of arithmetically shifting @var{a} right
-by @var{b} bits.
+by @var{b} bits. If @var{b} is greater than or equal to the number of bits
+in @var{a} or is negative, behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} int __divsi3 (int @var{a}, int @var{b})
 @deftypefnx {Runtime Function} long __divdi3 (long @var{a}, long @var{b})
 @deftypefnx {Runtime Function} {long long} __divti3 (long long @var{a}, long long @var{b})
 These functions return the quotient of the signed division of @var{a} and
-@var{b}.
+@var{b}.  If the result is unrepresentable (i.e. @code{@var{b} = 0} or
+@code{@var{a} = type_MIN, @var{b} = -1}), behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} int __lshrsi3 (int @var{a}, int @var{b})
 @deftypefnx {Runtime Function} long __lshrdi3 (long @var{a}, int @var{b})
 @deftypefnx {Runtime Function} {long long} __lshrti3 (long long @var{a}, int @var{b})
 These functions return the result of logically shifting @var{a} right by
-@var{b} bits.
+@var{b} bits.  If @var{b} is greater than or equal to the number of bits
+in @var{a} or is negative, behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} int __modsi3 (int @var{a}, int @var{b})
 @deftypefnx {Runtime Function} long __moddi3 (long @var{a}, long @var{b})
 @deftypefnx {Runtime Function} {long long} __modti3 (long long @var{a}, long long @var{b})
 These functions return the remainder of the signed division of @var{a}
-and @var{b}.
+and @var{b}.  If the result of `@code{@var{a} / @var{b}}` is unrepresentable
+(i.e. @code{@var{b} = 0} or @code{@var{a} = type_MIN, @var{b} = -1}),
+behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} int __mulsi3 (int @var{a}, int @var{b})
 @deftypefnx {Runtime Function} long __muldi3 (long @var{a}, long @var{b})
 @deftypefnx {Runtime Function} {long long} __multi3 (long long @var{a}, long long @var{b})
-These functions return the product of @var{a} and @var{b}.
+These functions return the product of @var{a} and @var{b}.  Inputs are treated
+as unsigned values; an overflowing result wraps rather than producing
+undefined behavior.
 @end deftypefn
 
 @deftypefn {Runtime Function} long __negdi2 (long @var{a})
 @deftypefnx {Runtime Function} {long long} __negti2 (long long @var{a})
-These functions return the negation of @var{a}.
+These functions return the negation of @var{a}.  If the result is
+unrepresentable (i.e. @code{@var{a} = type_MIN}), behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} {unsigned int} __udivsi3 (unsigned int @var{a}, unsigned int @var{b})
 @deftypefnx {Runtime Function} {unsigned long} __udivdi3 (unsigned long @var{a}, unsigned long @var{b})
 @deftypefnx {Runtime Function} {unsigned long long} __udivti3 (unsigned long long @var{a}, unsigned long long @var{b})
 These functions return the quotient of the unsigned division of @var{a}
-and @var{b}.
+and @var{b}.  If @var{b} is zero, behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} {unsigned long} __udivmoddi4 (unsigned long @var{a}, unsigned long @var{b}, unsigned long *@var{c})
 @deftypefnx {Runtime Function} {unsigned long long} __udivmodti4 (unsigned long long @var{a}, unsigned long long @var{b}, unsigned long long *@var{c})
 These functions calculate both the quotient and remainder of the unsigned
 division of @var{a} and @var{b}.  The return value is the quotient, and
-the remainder is placed in variable pointed to by @var{c}.
+the remainder is placed in variable pointed to by @var{c}.  If @var{b} is
+zero, behavior is undefined.
 @end deftypefn
 
 @deftypefn {Runtime Function} {unsigned int} __umodsi3 (unsigned int @var{a}, unsigned int @var{b})
 @deftypefnx {Runtime Function} {unsigned long} __umoddi3 (unsigned long @var{a}, unsigned long @var{b})
 @deftypefnx {Runtime Function} {unsigned long long} __umodti3 (unsigned long long @var{a}, unsigned long long @var{b})
 These functions return the remainder of the unsigned division of @var{a}
-and @var{b}.
+and @var{b}.  If @var{b} is zero, behavior is undefined.
 @end deftypefn
 
 @subsection Comparison functions
